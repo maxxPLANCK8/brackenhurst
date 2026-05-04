@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle } from "lucide-react";
+import { CONTACT } from "@/lib/data";
 
 type FormState = {
   name: string;
@@ -30,17 +31,40 @@ export default function ContactPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    setErrorMsg("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setSubmitted(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        const data = await res.json();
+        if (data.errors?.length) {
+          setErrorMsg(data.errors.map((e: { message: string }) => e.message).join(" "));
+        } else {
+          setErrorMsg(data.error ?? "Something went wrong. Please try again or call us directly.");
+        }
+      }
+    } catch {
+      setErrorMsg("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputClass =
@@ -112,23 +136,23 @@ export default function ContactPage() {
                     {
                       icon: <Phone size={16} />,
                       label: "Phone",
-                      primary: "+254 734 336 727",
-                      secondary: "+254 748 099 633",
-                      href: "tel:+254734336727",
+                      primary: CONTACT.phone1,
+                      secondary: CONTACT.phone2,
+                      href: `tel:${CONTACT.phone1Raw}`,
                     },
                     {
                       icon: <Mail size={16} />,
                       label: "Email",
-                      primary: "booking@brackenhurst.com",
-                      secondary: "info@brackenhurst.com",
-                      href: "mailto:booking@brackenhurst.com",
+                      primary: CONTACT.email,
+                      secondary: CONTACT.emailInfo,
+                      href: `mailto:${CONTACT.email}`,
                     },
                     {
                       icon: <MapPin size={16} />,
                       label: "Location",
-                      primary: "Limuru Town, Limuru",
-                      secondary: "Kiambu County, Kenya",
-                      href: "https://maps.google.com",
+                      primary: "Limuru-Banana Road, Limuru",
+                      secondary: `${CONTACT.county} · 20 km from Nairobi`,
+                      href: CONTACT.mapsUrl,
                     },
                     {
                       icon: <Clock size={16} />,
@@ -151,6 +175,8 @@ export default function ContactPage() {
                         {item.href ? (
                           <a
                             href={item.href}
+                            target={item.href.startsWith("http") ? "_blank" : undefined}
+                            rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                             className="font-sans text-[#1C2B1C] font-medium hover:text-[#C9A84C] transition-colors block"
                             style={{ fontSize: "0.9rem" }}
                           >
@@ -180,7 +206,7 @@ export default function ContactPage() {
                     }}
                   >
                     <a
-                      href="https://maps.google.com"
+                      href={CONTACT.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="bg-[#1C2B1C]/80 text-[#FAF7F2] backdrop-blur-sm rounded-full px-4 py-2 font-sans font-medium text-sm hover:bg-[#1C2B1C] transition-colors"
@@ -220,7 +246,7 @@ export default function ContactPage() {
                     Thank you for reaching out. Our team will be in touch within 24 hours to help plan your perfect visit.
                   </p>
                   <button
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => { setSubmitted(false); setForm({ name: "", email: "", phone: "", subject: "", message: "", checkIn: "", checkOut: "", guests: "1" }); }}
                     className="mt-8 font-sans font-semibold text-[#1C2B1C] border-b-2 border-[#C9A84C] text-sm"
                   >
                     Send another message
@@ -336,6 +362,10 @@ export default function ContactPage() {
                       className={`${inputClass} resize-none`}
                     />
                   </div>
+
+                  {errorMsg && (
+                    <p className="text-red-500 font-sans text-sm mb-4">{errorMsg}</p>
+                  )}
 
                   <button
                     type="submit"

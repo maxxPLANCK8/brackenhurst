@@ -3,84 +3,20 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Users, Monitor, ChevronRight, Utensils, Music } from "lucide-react";
-
-type Venue = {
-  name: string;
-  type: string;
-  capacity: string;
-  layout: string;
-  description: string;
-  image: string;
-  features: string[];
-  highlight?: boolean;
-};
-
-const venues: Venue[] = [
-  {
-    name: "The Amphitheatre",
-    type: "Outdoor",
-    capacity: "Up to 200",
-    layout: "Theatre / Plenary",
-    description:
-      "Brackenhurst's signature outdoor venue. An open-air natural amphitheatre surrounded by indigenous trees — for plenary sessions, cultural evenings, and AGMs that guests will never forget.",
-    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=85",
-    features: ["Natural acoustics", "Lighting rig", "Stage & PA system", "Seated or open-air"],
-    highlight: true,
-  },
-  {
-    name: "Main Conference Hall",
-    type: "Indoor",
-    capacity: "Up to 150",
-    layout: "Theatre / Classroom / Banquet",
-    description:
-      "Our largest indoor space. Fully air-conditioned, with state-of-the-art AV equipment and flexible seating configurations to suit any event from corporate training to gala dinners.",
-    image: "https://images.unsplash.com/photo-1511578314322-379afb476865?w=1200&q=85",
-    features: ["4K Projector", "PA System", "Flipcharts", "AC & Heating"],
-  },
-  {
-    name: "Board Room",
-    type: "Executive",
-    capacity: "Up to 20",
-    layout: "Boardroom",
-    description:
-      "Designed for decision-makers. A refined executive meeting room with ergonomic seating, integrated AV, and the natural calm of the Limuru highlands just beyond the window.",
-    image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=85",
-    features: ["85\" Smart Screen", "Video Conferencing", "Whiteboard", "Private Butler"],
-  },
-  {
-    name: "Garden Pavilion",
-    type: "Outdoor",
-    capacity: "Up to 80",
-    layout: "Cocktail / Dining / Workshop",
-    description:
-      "A semi-open pavilion framed by flowering gardens. The perfect setting for team-building lunches, creative workshops, or elegant cocktail receptions as the sun sets over the highlands.",
-    image: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1200&q=85",
-    features: ["Garden setting", "Natural light", "Flexible layout", "Catering ready"],
-  },
-  {
-    name: "Breakout Rooms",
-    type: "Indoor",
-    capacity: "Up to 30 each",
-    layout: "Classroom / Syndicate",
-    description:
-      "Five purpose-built breakout rooms that support large conference programmes. Ideal for parallel sessions, workshops, and small-group discussions throughout multi-day events.",
-    image: "https://images.unsplash.com/photo-1558403194-611308249627?w=1200&q=85",
-    features: ["5 rooms available", "Whiteboards", "Natural light", "WiFi"],
-  },
-];
+import { VENUES } from "@/lib/data";
 
 const packages = [
   {
     name: "Day Conference",
     desc: "Full-day meeting with tea breaks and lunch",
     includes: ["Venue hire", "2× tea breaks", "Working lunch", "AV equipment", "Stationery"],
-    price: "From KSh 3,500 pp",
+    price: "Contact us for rates",
   },
   {
     name: "Residential Retreat",
-    desc: "2-3 night all-inclusive retreat package",
+    desc: "Multi-night all-inclusive retreat package",
     includes: ["Venue hire", "All meals & breaks", "Accommodation", "AV equipment", "Team activities"],
-    price: "From KSh 18,000 pp",
+    price: "Contact us for rates",
   },
   {
     name: "Bespoke Event",
@@ -129,7 +65,7 @@ export default function ConferencesPage() {
               className="mt-5 text-[#FAF7F2]/65 font-sans"
               style={{ fontSize: "1.05rem", maxWidth: "44ch", margin: "1.25rem auto 0" }}
             >
-              Seven versatile venues, each set within nature, designed to elevate every meeting, retreat, and celebration.
+              Six versatile venues, each set within nature, designed to elevate every meeting, retreat, and celebration.
             </p>
           </motion.div>
         </div>
@@ -141,8 +77,8 @@ export default function ConferencesPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               { icon: <Users size={22} />, title: "20–200 Delegates", desc: "Venues for every scale of meeting" },
-              { icon: <Monitor size={22} />, title: "Full AV Suite", desc: "4K projection, video conferencing, PA" },
-              { icon: <Utensils size={22} />, title: "Award Catering", desc: "Bespoke menus from our kitchen team" },
+              { icon: <Monitor size={22} />, title: "Full AV Suite", desc: "Projection, video conferencing, PA system" },
+              { icon: <Utensils size={22} />, title: "In-House Catering", desc: "Custom menus from our kitchen team" },
               { icon: <Music size={22} />, title: "Team Activities", desc: "Nature walks, cycling, team-building" },
             ].map((item, i) => (
               <motion.div
@@ -180,14 +116,14 @@ export default function ConferencesPage() {
               className="font-serif text-[#1C2B1C] mt-4"
               style={{ fontSize: "clamp(2rem, 3.5vw, 2.8rem)", fontWeight: 500, lineHeight: 1.1, letterSpacing: "-0.02em" }}
             >
-              Seven spaces, one vision
+              Six spaces, one vision
             </h2>
           </motion.div>
 
           <div className="space-y-10">
-            {venues.map((venue, i) => (
+            {VENUES.map((venue, i) => (
               <motion.div
-                key={venue.name}
+                key={venue.id}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -221,7 +157,9 @@ export default function ConferencesPage() {
                 <div className={`p-8 lg:p-10 flex flex-col justify-center ${i % 2 === 1 ? "lg:order-1" : ""}`}>
                   <div className="flex items-center gap-3 mb-1">
                     <Users size={14} className="text-[#C9A84C]" />
-                    <span className="font-sans text-[#8A7F74] text-sm">{venue.capacity}</span>
+                    <span className="font-sans text-[#8A7F74] text-sm">
+                      {typeof venue.capacity === "number" ? `Up to ${venue.capacity}` : venue.capacity}
+                    </span>
                     <span className="text-[#E4DDD3]">·</span>
                     <span className="font-sans text-[#8A7F74] text-sm">{venue.layout}</span>
                   </div>
@@ -305,7 +243,7 @@ export default function ConferencesPage() {
                 <div className="border-t border-[#FAF7F2]/10 pt-5">
                   <p
                     className="font-serif text-[#E8C97A]"
-                    style={{ fontSize: "1.3rem", fontWeight: 500 }}
+                    style={{ fontSize: "1.1rem", fontWeight: 500 }}
                   >
                     {pkg.price}
                   </p>

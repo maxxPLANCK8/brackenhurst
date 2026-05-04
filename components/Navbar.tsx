@@ -5,17 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Phone } from "lucide-react";
-
-const navLinks = [
-  { label: "Conferences",  href: "/conferences" },
-  { label: "Rooms",        href: "/rooms" },
-  { label: "Dining",       href: "/dining" },
-  { label: "Contact",      href: "/contact" },
-];
+import { CONTACT, NAV_LINKS } from "@/lib/data";
 
 export default function Navbar() {
-  const [scrolled,   setScrolled]   = useState(false);
-  const [menuOpen,   setMenuOpen]   = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
 
@@ -25,11 +19,13 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => setMenuOpen(false), [pathname]);
+
   const navBg = scrolled
     ? "bg-[#1C2B1C]/95 backdrop-blur-md shadow-lg shadow-[#1C2B1C]/20"
     : isHome
-    ? "bg-transparent"
-    : "bg-[#1C2B1C]";
+      ? "bg-transparent"
+      : "bg-[#1C2B1C]";
 
   return (
     <>
@@ -39,35 +35,27 @@ export default function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-12 h-full flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex flex-col items-start group">
-            <span
-              className="font-serif text-[#FAF7F2] leading-none transition-opacity group-hover:opacity-80"
-              style={{ fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)", fontWeight: 600, letterSpacing: "-0.01em" }}
-            >
-              Brackenhurst
-            </span>
-            <span
-              className="text-[#C9A84C] leading-none"
-              style={{ fontSize: "0.6rem", letterSpacing: "0.25em", textTransform: "uppercase", fontFamily: "var(--font-dm-sans)" }}
-            >
-              Conferences &amp; Retreats
-            </span>
+          <Link href="/" className="flex items-center group transition-opacity hover:opacity-80">
+            <img
+              src="/logo.png"
+              alt="Brackenhurst"
+              style={{ width: "95px", height: "95px", objectFit: "contain" }}
+            />
           </Link>
 
-          {/* Desktop links */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+          {/* Desktop nav */}
+          <nav className="hidden lg:flex items-center gap-7">
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative text-xs font-sans font-medium tracking-[0.12em] uppercase transition-colors duration-200 ${
-                  pathname === link.href
+                className={`relative text-xs font-sans font-medium tracking-[0.12em] uppercase transition-colors duration-200 ${pathname === link.href || pathname.startsWith(link.href + "/")
                     ? "text-[#C9A84C]"
                     : "text-[#FAF7F2]/80 hover:text-[#FAF7F2]"
-                }`}
+                  }`}
               >
                 {link.label}
-                {pathname === link.href && (
+                {(pathname === link.href || pathname.startsWith(link.href + "/")) && (
                   <motion.span
                     layoutId="nav-underline"
                     className="absolute -bottom-1 left-0 right-0 h-px bg-[#C9A84C]"
@@ -77,31 +65,26 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* CTA */}
-          <div className="hidden md:flex items-center gap-4">
+          {/* Desktop CTA */}
+          <div className="hidden lg:flex items-center gap-4">
             <a
-              href="tel:+254734336727"
+              href={`tel:${CONTACT.phone1Raw}`}
               className="flex items-center gap-2 text-[#FAF7F2]/70 hover:text-[#FAF7F2] transition-colors text-xs font-sans tracking-wide"
+              aria-label={`Call us at ${CONTACT.phone1}`}
             >
               <Phone size={13} />
-              <span>+254 734 336 727</span>
+              <span>{CONTACT.phone1}</span>
             </a>
             <Link
               href="/contact"
-              className="btn-primary text-xs px-6 py-3"
+              className="inline-flex items-center font-sans font-bold text-[#1C2B1C] rounded-full transition-all duration-300 hover:shadow-lg hover:-translate-y-px"
               style={{
                 background: "linear-gradient(135deg, #C9A84C, #E8C97A)",
-                color: "#1C2B1C",
-                fontFamily: "var(--font-dm-sans)",
                 fontSize: "0.7rem",
                 fontWeight: 700,
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
                 padding: "0.65rem 1.5rem",
-                borderRadius: "9999px",
-                transition: "all 0.3s ease",
-                display: "inline-flex",
-                alignItems: "center",
               }}
             >
               Book Now
@@ -111,15 +94,15 @@ export default function Navbar() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-[#FAF7F2] p-2 -mr-2"
-            aria-label="Toggle menu"
+            className="lg:hidden text-[#FAF7F2] p-2 -mr-2"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </header>
 
-      {/* Mobile menu */}
+      {/* Mobile full-screen menu */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -127,40 +110,52 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-40 bg-[#1C2B1C] flex flex-col"
+            className="fixed inset-0 z-40 bg-[#1C2B1C] flex flex-col overflow-y-auto"
             style={{ paddingTop: "var(--nav-height, 80px)" }}
           >
-            <nav className="flex flex-col px-8 pt-10 gap-6">
-              {navLinks.map((link, i) => (
+            <nav className="flex flex-col px-8 pt-10 gap-5">
+              {NAV_LINKS.map((link, i) => (
                 <motion.div
                   key={link.href}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.07 + 0.1 }}
+                  transition={{ delay: i * 0.06 + 0.1 }}
                 >
                   <Link
                     href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="font-serif text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
-                    style={{ fontSize: "clamp(2rem, 7vw, 3rem)", fontWeight: 400, letterSpacing: "-0.01em" }}
+                    className={`font-serif block transition-colors ${pathname === link.href ? "text-[#C9A84C]" : "text-[#FAF7F2] hover:text-[#C9A84C]"
+                      }`}
+                    style={{ fontSize: "clamp(1.8rem, 6vw, 2.8rem)", fontWeight: 400, letterSpacing: "-0.01em" }}
                   >
                     {link.label}
                   </Link>
                 </motion.div>
               ))}
             </nav>
+
             <div className="mt-auto px-8 pb-12 flex flex-col gap-4">
-              <div className="w-16 h-px bg-[#C9A84C]/40 mb-4" />
-              <a href="tel:+254734336727" className="text-[#FAF7F2]/60 text-sm font-sans tracking-wide flex items-center gap-2">
-                <Phone size={14} /> +254 734 336 727
+              <div className="w-16 h-px bg-[#C9A84C]/40 mb-2" />
+              <a
+                href={`tel:${CONTACT.phone1Raw}`}
+                className="text-[#FAF7F2]/60 text-sm font-sans tracking-wide flex items-center gap-2"
+              >
+                <Phone size={14} /> {CONTACT.phone1}
               </a>
-              <a href="mailto:booking@brackenhurst.com" className="text-[#FAF7F2]/60 text-sm font-sans tracking-wide">
-                booking@brackenhurst.com
+              <a
+                href={`tel:${CONTACT.phone2Raw}`}
+                className="text-[#FAF7F2]/60 text-sm font-sans tracking-wide flex items-center gap-2"
+              >
+                <Phone size={14} /> {CONTACT.phone2}
+              </a>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="text-[#FAF7F2]/60 text-sm font-sans tracking-wide"
+              >
+                {CONTACT.email}
               </a>
               <Link
                 href="/contact"
-                onClick={() => setMenuOpen(false)}
-                className="mt-4 w-full text-center py-4 rounded-full font-sans font-bold text-xs tracking-[0.15em] uppercase text-[#1C2B1C]"
+                className="mt-3 w-full text-center py-4 rounded-full font-sans font-bold text-xs tracking-[0.15em] uppercase text-[#1C2B1C]"
                 style={{ background: "linear-gradient(135deg, #C9A84C, #E8C97A)" }}
               >
                 Book Now

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Calendar, Users, ChevronRight, MapPin } from "lucide-react";
+import { CONTACT } from "@/lib/data";
 
 export default function BookingSection() {
   const [checkIn,  setCheckIn]  = useState("");
@@ -199,8 +200,8 @@ export default function BookingSection() {
 
               <p className="text-center text-[#8A7F74] font-sans mt-4" style={{ fontSize: "0.72rem" }}>
                 Or call us:{" "}
-                <a href="tel:+254734336727" className="text-[#1C2B1C] font-semibold hover:text-[#C9A84C] transition-colors">
-                  +254 734 336 727
+                <a href={`tel:${CONTACT.phone1Raw}`} className="text-[#1C2B1C] font-semibold hover:text-[#C9A84C] transition-colors">
+                  {CONTACT.phone1}
                 </a>
               </p>
             </form>

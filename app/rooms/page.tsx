@@ -1,112 +1,21 @@
 "use client";
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Users, Maximize2, Wifi, Coffee, Wind, ChevronRight, Bath, Tv } from "lucide-react";
-
-type Room = {
-  id: string;
-  name: string;
-  tagline: string;
-  description: string;
-  size: string;
-  guests: number;
-  price: string;
-  priceNote: string;
-  image: string;
-  images: string[];
-  amenities: string[];
-  tag: string;
-  featured?: boolean;
-};
-
-const rooms: Room[] = [
-  {
-    id: "single",
-    name: "Single Room",
-    tagline: "Solitude, refined",
-    description:
-      "A carefully considered retreat for the solo traveller. Furnished with intention — every detail calibrated for rest, reflection, and renewal. The single room places you in quiet proximity to Brackenhurst's gardens.",
-    size: "28 m²",
-    guests: 1,
-    price: "KSh 8,500",
-    priceNote: "per night, bed & breakfast",
-    image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&q=85",
-    images: [
-      "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=700&q=80",
-      "https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=700&q=80",
-      "https://images.unsplash.com/photo-1574180045827-681f8a1a9622?w=700&q=80",
-    ],
-    amenities: ["King Bed", "En-suite Bathroom", "Garden View", "Free WiFi", "Smart TV", "Room Service"],
-    tag: "Peaceful Solitude",
-  },
-  {
-    id: "twin",
-    name: "Twin Room",
-    tagline: "Shared tranquillity",
-    description:
-      "Light-filled and generous in space, the twin room is designed for two people who value both togetherness and personal space. With views of our manicured gardens, it offers a perfect setting for colleagues on a work retreat or friends reconnecting.",
-    size: "32 m²",
-    guests: 2,
-    price: "KSh 12,000",
-    priceNote: "per night, bed & breakfast",
-    image: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=1200&q=85",
-    images: [
-      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=700&q=80",
-      "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=700&q=80",
-      "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=700&q=80",
-    ],
-    amenities: ["Twin Beds", "En-suite Bathroom", "Garden View", "Free WiFi", "Smart TV", "Work Desk"],
-    tag: "Garden View",
-  },
-  {
-    id: "double",
-    name: "Double Room",
-    tagline: "Intimate & serene",
-    description:
-      "The double room balances intimacy with space. Floor-to-ceiling windows invite the outside world in — dappled forest light, birdsong at dawn, the crisp highland air. Furnished in warm earth tones that echo the landscape beyond.",
-    size: "35 m²",
-    guests: 2,
-    price: "KSh 14,500",
-    priceNote: "per night, bed & breakfast",
-    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&q=85",
-    images: [
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=700&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=700&q=80",
-      "https://images.unsplash.com/photo-1564078516393-cf04bd966897?w=700&q=80",
-    ],
-    amenities: ["King Bed", "Walk-in Shower", "Forest View", "Free WiFi", "Smart TV", "Minibar"],
-    tag: "Forest View",
-    featured: true,
-  },
-  {
-    id: "family",
-    name: "Family Suite",
-    tagline: "Space for all",
-    description:
-      "Our most spacious accommodation — a suite designed to make family time feel effortless. Connecting rooms, a generous living area, and views across Brackenhurst's grounds provide the setting for memories that last.",
-    size: "55 m²",
-    guests: 4,
-    price: "KSh 22,000",
-    priceNote: "per night, bed & breakfast",
-    image: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200&q=85",
-    images: [
-      "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=700&q=80",
-      "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=700&q=80",
-      "https://images.unsplash.com/photo-1591088398332-8a7791972843?w=700&q=80",
-    ],
-    amenities: ["2 Bedrooms", "Living Area", "Panoramic View", "Free WiFi", "Smart TVs", "Full Kitchen"],
-    tag: "Best Value",
-  },
-];
+import { ROOMS } from "@/lib/data";
 
 const amenityIcons: Record<string, React.ReactNode> = {
-  "Free WiFi":   <Wifi size={13} />,
-  "Smart TV":    <Tv size={13} />,
-  "Smart TVs":   <Tv size={13} />,
-  "Room Service": <Coffee size={13} />,
-  "Walk-in Shower": <Bath size={13} />,
-  "En-suite Bathroom": <Bath size={13} />,
+  "Free WiFi":          <Wifi size={13} />,
+  "Smart TV":           <Tv size={13} />,
+  "Smart TVs":          <Tv size={13} />,
+  "Room Service":       <Coffee size={13} />,
+  "Walk-in Shower":     <Bath size={13} />,
+  "En-suite Bathroom":  <Bath size={13} />,
+  "Shared Bathrooms":   <Bath size={13} />,
+  "Breakfast Included": <Coffee size={13} />,
+  "Meals Available":    <Coffee size={13} />,
 };
 
 export default function RoomsPage() {
@@ -141,7 +50,7 @@ export default function RoomsPage() {
               className="font-serif text-[#FAF7F2] text-balance"
               style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)", fontWeight: 400, lineHeight: 1.05, letterSpacing: "-0.025em" }}
             >
-              Rooms & Suites
+              Rooms &amp; Accommodation
             </h1>
             <p
               className="mt-4 text-[#FAF7F2]/65 font-sans text-balance"
@@ -175,7 +84,7 @@ export default function RoomsPage() {
       {/* Rooms list */}
       <div className="py-20 bg-[#FDFAF5]">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-24">
-          {rooms.map((room, i) => (
+          {ROOMS.map((room, i) => (
             <motion.div
               key={room.id}
               initial={{ opacity: 0, y: 40 }}
@@ -257,13 +166,17 @@ export default function RoomsPage() {
 
                 {/* Specs */}
                 <div className="flex gap-6 mb-6">
-                  <div className="flex items-center gap-2 text-[#1C2B1C]">
-                    <Maximize2 size={14} className="text-[#C9A84C]" />
-                    <span className="font-sans font-medium text-sm">{room.size}</span>
-                  </div>
+                  {room.size !== "— m²" && (
+                    <div className="flex items-center gap-2 text-[#1C2B1C]">
+                      <Maximize2 size={14} className="text-[#C9A84C]" />
+                      <span className="font-sans font-medium text-sm">{room.size}</span>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 text-[#1C2B1C]">
                     <Users size={14} className="text-[#C9A84C]" />
-                    <span className="font-sans font-medium text-sm">Up to {room.guests} guest{room.guests > 1 ? "s" : ""}</span>
+                    <span className="font-sans font-medium text-sm">
+                      Up to {room.guests} guest{room.guests > 1 ? "s" : ""}
+                    </span>
                   </div>
                 </div>
 
@@ -283,14 +196,22 @@ export default function RoomsPage() {
                 {/* Price + CTA */}
                 <div className="flex flex-col sm:flex-row sm:items-end gap-4">
                   <div>
-                    <p className="font-sans text-[#8A7F74] text-xs mb-1">From</p>
-                    <p
-                      className="font-serif text-[#1C2B1C]"
-                      style={{ fontSize: "1.8rem", fontWeight: 500, lineHeight: 1 }}
-                    >
-                      {room.price}
-                    </p>
-                    <p className="font-sans text-[#8A7F74] text-xs mt-1">{room.priceNote}</p>
+                    {room.price ? (
+                      <>
+                        <p className="font-sans text-[#8A7F74] text-xs mb-1">From</p>
+                        <p
+                          className="font-serif text-[#1C2B1C]"
+                          style={{ fontSize: "1.8rem", fontWeight: 500, lineHeight: 1 }}
+                        >
+                          {room.price}
+                        </p>
+                        <p className="font-sans text-[#8A7F74] text-xs mt-1">{room.priceNote}</p>
+                      </>
+                    ) : (
+                      <p className="font-sans text-[#8A7F74] text-sm italic">
+                        Contact us for current rates
+                      </p>
+                    )}
                   </div>
                   <Link
                     href="/contact"
@@ -312,6 +233,33 @@ export default function RoomsPage() {
           ))}
         </div>
       </div>
+
+      {/* CTA Banner */}
+      <section className="py-16 bg-[#1C2B1C] text-center px-6">
+        <p
+          className="font-serif text-[#FAF7F2] mb-2"
+          style={{ fontSize: "clamp(1.4rem, 2.5vw, 2rem)", fontWeight: 400 }}
+        >
+          Not sure which room is right for you?
+        </p>
+        <p className="text-[#FAF7F2]/60 font-sans text-sm mb-8">
+          Our team will help you find the perfect match for your stay.
+        </p>
+        <Link
+          href="/contact"
+          className="inline-flex items-center gap-2 font-sans font-bold text-[#1C2B1C] rounded-full"
+          style={{
+            background: "linear-gradient(135deg, #C9A84C, #E8C97A)",
+            fontSize: "0.75rem",
+            letterSpacing: "0.15em",
+            textTransform: "uppercase",
+            padding: "0.9rem 2.5rem",
+          }}
+        >
+          Speak to Our Team
+          <ChevronRight size={14} />
+        </Link>
+      </section>
     </div>
   );
 }
